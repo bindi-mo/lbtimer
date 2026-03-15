@@ -18,7 +18,7 @@ const getAudioContext = () => {
 // Volume Settings
 const VOLUME = 0.5;
 
-export const playAlarmSound = (audioContext, type) => {
+export const playAlarmSound = (audioContext: AudioContext | null, type: string): void => {
   // audioContextがnullの場合は内部で取得
   const ctx = audioContext || getAudioContext();
 
@@ -133,7 +133,7 @@ const playAscendingSound = (audioContext) => {
 };
 
 // Preview playback function
-export const playAlarmPreview = (alarmType) => {
+export const playAlarmPreview = (alarmType: string): void => {
   const audioContext = getAudioContext();
 
   // Skip if AudioContext is not available

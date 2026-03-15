@@ -2,7 +2,20 @@
 import { formatTime } from '../utils/timeUtils';
 import { GearIcon } from './TimeAdjustIcon';
 
-const CircularProgress = ({
+interface CircularProgressProps {
+  timeLeft: number;
+  totalTime: number;
+  isCountdown?: boolean;
+  isRunning?: boolean;
+  isAchieved?: boolean;
+  onTimeChange: (hour: number, minute: number, second: number) => void;
+  onStart: () => void;
+  onStop: () => void;
+  onReset: () => void;
+  onSettings: () => void;
+}
+
+const CircularProgress: React.FC<CircularProgressProps> = ({
   timeLeft,
   totalTime,
   isCountdown = false,

@@ -47,7 +47,7 @@ const loadTargetTime = () => {
   return { hour: '19', minute: '00', second: '00', fromStorage: false };
 };
 
-export default function Timer() {
+export default function Timer(): JSX.Element {
   const { globalSettings, updateSettings } = useTimerContext();
 
   // Load initial target time from localStorage

@@ -1,9 +1,20 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 // Timer configuration context
-const TimerContext = createContext();
+interface TimerSettings {
+  defaultAlarmType: string;
+  enableNotifications: boolean;
+  theme: string;
+}
 
-const DEFAULT_SETTINGS = {
+interface TimerContextType {
+  globalSettings: TimerSettings;
+  updateSettings: (settings: Partial<TimerSettings>) => void;
+}
+
+const TimerContext = createContext<TimerContextType | null>(null);
+
+const DEFAULT_SETTINGS: TimerSettings = {
   defaultAlarmType: 'beep',
   enableNotifications: true,
   theme: 'dark'
@@ -13,7 +24,7 @@ const STORAGE_KEY = 'lrtimer_settings';
 
 // Custom hook to use TimerContext
 // eslint-disable-next-line react-refresh/only-export-components
-export const useTimerContext = () => {
+export const useTimerContext = (): TimerContextType => {
   const context = useContext(TimerContext);
   if (!context) {
     throw new Error('useTimerContext must be used within TimerProvider');
@@ -35,7 +46,7 @@ const loadSettings = () => {
 };
 
 // Context Provider component
-export function TimerProvider({ children }) {
+export function TimerProvider({ children }: { children: React.ReactNode }) {
   const [globalSettings, setGlobalSettings] = useState(loadSettings());
 
   // Persist settings to localStorage whenever they change

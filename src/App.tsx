@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import './App.css';
 import Timer from './components/Timer';
-import { TimerProvider, useTimerContext } from './contexts/TimerContext.jsx';
+import { TimerProvider, useTimerContext } from './contexts/TimerContext';
 
-function AppContent() {
+function AppContent(): JSX.Element {
   const { globalSettings, updateSettings } = useTimerContext();
 
   // Apply theme class to document root
@@ -36,7 +36,7 @@ function AppContent() {
   );
 }
 
-function App() {
+function App(): JSX.Element {
   return (
     <TimerProvider>
       <AppContent />

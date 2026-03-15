@@ -14,7 +14,24 @@ const NOTIFICATION_THRESHOLDS = {
   ACHIEVEMENT_DISPLAY: 10,     // Duration to display achievement in seconds
 };
 
-export const useScheduledTimer = (targetHour, targetMinute, targetSecond, alarmType = 'phone', isEditMode = false) => {
+interface UseScheduledTimerReturn {
+  scheduledTimeLeft: number;
+  isRunning: boolean;
+  isAchieved: boolean;
+  isEditMode: boolean;
+  targetHour: number;
+  targetMinute: number;
+  targetSecond: number;
+  alarmType: string;
+  setTargetTime: (hour: number, minute: number, second: number) => void;
+  startTimer: () => void;
+  stopTimer: () => void;
+  resetTimer: () => void;
+  setAlarmType: (type: string) => void;
+  toggleEditMode: () => void;
+}
+
+export const useScheduledTimer = (targetHour: number, targetMinute: number, targetSecond: number, alarmType: string = 'phone', isEditMode: boolean = false): UseScheduledTimerReturn => {
   const [scheduledTimeLeft, setScheduledTimeLeft] = useState(() => {
     const now = new Date();
     const timeInSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();

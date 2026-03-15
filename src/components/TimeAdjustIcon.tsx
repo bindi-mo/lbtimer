@@ -1,5 +1,5 @@
 
-export function PlusIcon({ size = 18, className = '' }) {
+export function PlusIcon({ size = 18, className = '' }: { size?: number; className?: string }): JSX.Element {
   return (
     <svg
       className={className}
@@ -16,7 +16,7 @@ export function PlusIcon({ size = 18, className = '' }) {
   );
 }
 
-export function MinusIcon({ size = 18, className = '' }) {
+export function MinusIcon({ size = 18, className = '' }: { size?: number; className?: string }): JSX.Element {
   return (
     <svg
       className={className}
@@ -33,7 +33,7 @@ export function MinusIcon({ size = 18, className = '' }) {
   );
 }
 
-export function GearIcon({ size = 18, className = '' }) {
+export function GearIcon({ size = 18, className = '' }: { size?: number; className?: string }): JSX.Element {
   return (
     <svg
       className={className}
