@@ -1,178 +1,116 @@
 # LR Timer
 
-A React-based scheduled timer application designed for **Lineage Remastered**, an MMORPG with time-based boss spawn mechanics. This timer helps players track and get notified when bosses appear at scheduled intervals (12-hour cycles).
+LR Timer is a React + TypeScript web app for tracking **Lineage Remastered** spawn cycles.
+It focuses on quick visibility of current time, daily spawn schedules, and time remaining to the next spawn.
 
-## Purpose
+## Current Features
 
-Lineage Remastered features bosses that spawn at specific, recurring times. LR Timer provides reliable notifications to ensure players never miss important raid opportunities. The application is designed to be extensible for tracking other time-based game events in the future.
+- Clock view with analog clock face and digital time display
+- Timeline view showing daily spawn times across 4h/6h/8h/12h periods
+- Countdown view with period tabs (4h, 6h, 8h, 12h)
+- Circular progress with three visual modes:
+    - Normal mode above 15 minutes
+    - Warning mode during the last 15 minutes
+    - Critical pulse mode during the last 10 seconds
+- Settings view for:
+    - Base spawn time (hour, minute, second)
+    - Spawn offset (-4h, 0h, +4h)
+    - Notification enable flag
+    - Default alarm type
+    - Theme (light/dark)
+- Persistent settings via localStorage
+- PWA support via vite-plugin-pwa
 
-## Features
+## Tech Stack
 
-- ⏰ **Scheduled Timer**: Set target times and get notified at specific times of day
-- 🎨 **Circular Progress Visualization**: Real-time visual feedback with SVG-based progress bar
-- 🔔 **Multi-Stage Notifications**: 15-minute, 5-minute, and target time alerts
-- 🔊 **Multiple Alarm Sounds**: Choose from 5 different programmatically generated sounds (beep, low, phone, pulse, ascending)
-- 📢 **Browser Notifications**: Native browser notifications with audio alerts
-- 🌓 **Dark/Light Theme**: Toggle between dark and light themes with persistent storage
-- 💾 **Settings Persistence**: User preferences saved to localStorage automatically
-- ♿ **Accessibility**: Full ARIA labels and keyboard navigation support
-- ⚡ **Modern Stack**: React 19 with Vite for fast development and hot module replacement
+- React 19
+- TypeScript
+- Vite 7
+- Tailwind CSS
+- Vitest + Testing Library
+- ESLint + Stylelint
 
 ## Project Structure
 
 ```
 src/
-├── App.jsx                    # Main app component with theme toggle
-├── App.css                    # Global app styles and theme variables
+├── App.tsx                    # Root component: navigation and theme toggle
+├── main.tsx                   # Entry point
+├── index.css                  # Tailwind imports and CSS custom properties
 ├── components/
-│   ├── Timer.jsx              # Main UI component
-│   └── CircularProgress.jsx   # SVG-based progress visualization
+│   ├── Clock.tsx              # Analog + digital clock view
+│   ├── Timeline.tsx           # Daily spawn timeline across all periods
+│   ├── Countdown.tsx          # Per-period countdown with period tab selector
+│   ├── CircularProgress.tsx   # SVG circular progress with 3-mode display
+│   └── Settings.tsx           # Base time, offset, notification, theme settings
 ├── contexts/
-│   └── TimerContext.jsx       # Global settings context with localStorage
+│   └── TimerContext.tsx       # Global settings context with localStorage
 ├── hooks/
-│   └── useScheduledTimer.js   # Timer logic and notification management
-├── styles/
-│   └── Timer.css              # Component styling
+│   └── useScheduledTimer.ts   # Scheduled countdown state hook
 └── utils/
-    ├── alarmSounds.js         # Web Audio API sound generation
-    └── timeUtils.js           # Time formatting and calculations
+    ├── timeUtils.ts           # Spawn calculations and time formatting
+    └── alarmSounds.ts         # Web Audio API sound generation and preview
 ```
+
+## Spawn Calculation Rules
+
+- Spawn calculations are cycle-based and handled through utility functions.
+- Periods use: 4h, 6h, 8h, 12h.
+- 8h period uses the raw base time.
+- Other periods use base time plus offset.
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js (v16 or higher)
-- npm or yarn
+- Node.js 18+
+- npm
 
-### Installation
+### Install
 
 ```bash
 npm install
 ```
 
-### Development
-
-Start the development server with hot module replacement:
+### Run Development Server
 
 ```bash
 npm run dev
 ```
 
-The application will be available at `http://localhost:5173`
+Default URL: http://localhost:5173
 
-### Build
-
-Create an optimized production build:
+## Scripts
 
 ```bash
-npm run build
+npm run dev           # Start Vite dev server
+npm run build         # Production build
+npm run preview       # Preview production build
+npm run lint          # Lint JS/TS
+npm run lint:css      # Lint CSS
+npm run test          # Run tests once
+npm run test:watch    # Run tests in watch mode
+npm run test:ui       # Run Vitest UI
+npm run test:coverage # Run tests with coverage
 ```
 
-## Usage Guide
+## Testing
 
-### Basic Usage
+Primary test targets:
 
-1. **Start the application**: Open the app in your browser
-2. **Set the target time**: Use the +/- buttons to adjust hours, minutes, and seconds
-3. **Choose alarm sound**: Select from the dropdown and preview if desired
-4. **Click "開始" (Start)**: The timer will begin monitoring for the target time
-5. **Notifications**: You'll receive notifications at 15 min, 5 min, and at the target time
+- src/utils/timeUtils.test.ts
+- src/hooks/useScheduledTimer.test.ts
+- src/hooks/useScheduledTimer.notifications.test.ts
+- src/components/CircularProgress.test.tsx
 
-### Settings & Customization
+## Notes
 
-- **Theme Toggle**: Click the sun/moon icon in the header to switch between dark and light themes
-- **Alarm Sound**: Select your preferred sound from the dropdown (changes are saved automatically)
-- **Notifications**: All settings persist automatically using browser localStorage
+- Time and progress behaviors should be implemented through shared utility logic where possible.
+- Audio is generated with Web Audio API utilities (no bundled audio files).
+- HMR is enabled in development; changes should appear without manual reload.
 
-### Keyboard Navigation
+## Icon Sources
 
-- Use arrow keys to increment/decrement time values (when focused on time adjustment buttons)
-- Tab to navigate between buttons
-- Space/Enter to activate buttons
-
-### Preview
-
-Preview the production build locally:
-
-```bash
-npm run preview
-```
-
-### Lint
-
-Check code quality with ESLint:
-
-```bash
-npm run lint
-```
-
-## How It Works
-
-### Timer Logic
-
-1. **Set Target Time**: Enter the desired time (HH:MM:SS)
-2. **Scheduled Mode**: Timer targets that specific time of day and repeats every 12 hours
-3. **Notification Sequence**:
-   - 15 minutes before: Modal + browser notification
-   - 5 minutes before: Modal + browser notification
-   - At target time: Modal + browser notification + audio alarm
-
-### Audio System
-
-- Sounds are generated using the Web Audio API
-- No external audio files required
-- Choose from 5 different alarm sounds
-- Preview feature allows 5-second looped playback before selection
-
-### Progress Display
-
-- Full circular progress indicator
-- Orange warning state during the last 15 minutes
-- Countdown display (seconds only) during the final 10 seconds
-
-## Settings
-
-The application automatically saves all settings to browser localStorage:
-
-- **Theme**: Dark or light theme preference (persisted)
-- **Default Alarm Type**: Select your preferred alarm sound (persisted)
-- **Enable Notifications**: Toggle browser notifications on/off (persisted)
-
-All settings changes are saved automatically and restored when you return to the app.
-
-## Browser Support
-
-Requires support for:
-- Web Audio API (for sound generation)
-- Notification API (for browser notifications)
-- Modern JavaScript (ES6+)
-
-## Extensibility
-
-The project is designed to be extensible for adding other time-based timers:
-- Add new timer presets for different boss spawn times
-- Create timer templates for various game events
-- Support for multiple timers running simultaneously
-- Customizable notification schedules per timer
-
-## Future Enhancements
-
-Potential additions for other game timers:
-- World bosses with varying spawn windows
-- Raid time coordination
-- Event-based timers
-- Guild-specific timer configurations
-- Timer management dashboard for multiple events
-
-## Development Notes
-
-- Changes are automatically reflected via Vite Hot Module Replacement during development
-- Time calculations always use `calculateTargetTimeInSeconds()` and `calculateTimeLeft()` from utilities
-- State management uses React Context for global settings and refs in custom hooks for notification tracking
-- All sounds are generated programmatically for consistency and to reduce bundle size
-
-## ICON
 - https://www.svgrepo.com/svg/441919/cog
 - https://www.svgrepo.com/svg/487899/timeline
 - https://www.svgrepo.com/svg/487203/clock

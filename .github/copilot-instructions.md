@@ -1,79 +1,91 @@
 # AI Coding Assistant Instructions for LR Timer
 
 ## Project Overview
-LR Timer is a React-based scheduled timer application designed for **Lineage Remastered**, an MMORPG with time-based boss spawn mechanics. It helps players track and get notified when bosses appear at scheduled intervals (typically 12-hour cycles). The application is designed to be extensible for tracking other time-based game events.
+LR Timer is a React and TypeScript timer app for Lineage Remastered spawn tracking.
+The current product centers on four views:
+- Clock: Analog and digital clock display.
+- Timeline: Daily spawn timeline list across multiple periods.
+- Countdown: Circular progress countdown for the selected period.
+- Settings: Base time, offset, notification, and theme settings.
 
-## Architecture
-- **Framework**: React 19 with Vite build system
-- **State Management**: React Context (`TimerProvider`) for global settings
-- **Component Structure**:
-  - `Timer`: Main UI component handling time input and controls
-  - `CircularProgress`: SVG-based circular progress bar for time visualization
-- **Custom Hook**: `useScheduledTimer` manages all timer logic and notifications
-- **Utilities**:
-  - `timeUtils.js`: Time formatting and calculations (12-hour cycle)
-  - `alarmSounds.js`: Web Audio API sound generation
+## Current Architecture
+- Framework: React 19 + Vite 7 (TypeScript project).
+- Styling: Tailwind CSS + CSS variables in src/index.css.
+- State management: React Context via TimerProvider and useTimerContext.
+- Utilities:
+  - src/utils/timeUtils.ts for time formatting and spawn calculations.
+  - src/utils/alarmSounds.ts for Web Audio API sound playback and preview.
+- Hook:
+  - src/hooks/useScheduledTimer.ts for scheduled countdown state updates.
+- PWA:
+  - vite-plugin-pwa configured in vite.config.ts.
 
-## Key Patterns & Conventions
+## Key Domain Rules
 
-### Timer Logic
-- **Scheduled Mode**: Targets specific time of day (HH:MM:SS), repeats every 12 hours
-- **Time Calculations**: Always use `calculateTargetTimeInSeconds()` and `calculateTimeLeft()` from `timeUtils.js`
-- **Notification Sequence**: 15min → 5min → target time, with modal + browser notification + audio
-- **State Tracking**: Use refs in `useScheduledTimer` to prevent duplicate notifications
+### Spawn and Time Calculations
+- Treat calculations as cycle-based logic; keep behavior consistent with existing utility functions.
+- For spawn tables and countdown views, reuse calculateSpawnTimes from src/utils/timeUtils.ts.
+- For target time conversions, use calculateTargetTimeInSeconds and getCurrentTimeInSeconds.
+- Prefer utility functions over duplicating inline date math in components.
 
-### Audio System
-- **Web Audio API**: All sounds generated programmatically, no audio files
-- **Sound Types**: beep, low, phone, pulse, ascending
-- **Preview**: 5-second looped playback for sound selection
-- **Context Reuse**: Single `AudioContext` instance shared across all sounds
+### Countdown Progress Rules
+- Circular progress has three display modes:
+  - Normal mode for above 15 minutes.
+  - Warning mode in the last 15 minutes.
+  - Critical mode in the last 10 seconds (seconds-only display and pulse animation).
+- Preserve this behavior when touching src/components/CircularProgress.tsx.
 
-### UI Components
-- **Time Input**: Custom increment/decrement buttons, validates 00-23 hours, 00-59 min/sec
-- **Progress Display**:
-  - Shows full circle until 15min remaining
-  - Warning state (orange) in last 15min
-  - Countdown display (seconds only) in last 10sec
-- **Modal System**: Overlay for notifications, dismisses with OK button
+### Settings and Persistence
+- Global settings live in TimerContext and are persisted to localStorage.
+- Keep setting keys backward compatible where possible:
+  - defaultAlarmType
+  - enableNotifications
+  - theme
+  - activePeriod
+  - spawnBaseTime
+  - spawnOffset
+  - analogMode
+- If you add new settings, merge them with defaults in loadSettings to avoid migration regressions.
 
-### Context Usage
-```jsx
-const { globalSettings, updateSettings } = useTimerContext();
-// Settings: defaultAlarmType, enableNotifications, theme
-```
+### Audio and Notification Behavior
+- Alarm sounds are generated with Web Audio API (no bundled audio files).
+- Supported sound types: beep, low, phone, pulse, ascending.
+- Preview playback should remain stoppable and avoid leaking timers/intervals.
+- Always guard for unavailable AudioContext and fail gracefully.
 
 ## Development Workflow
-- **Start Dev Server**: `npm run dev` (Vite HMR enabled)
-- **Build**: `npm run build` (outputs to `dist/`)
-- **Lint**: `npm run lint` (ESLint with React rules)
-- **Preview**: `npm run preview` (serve built files)
+- Dev server: npm run dev
+- Build: npm run build
+- Preview: npm run preview
+- Lint JS/TS: npm run lint
+- Lint CSS: npm run lint:css
+- Tests: npm run test
+- Watch tests: npm run test:watch
+- Coverage: npm run test:coverage
 
-## Code Changes
-- Code modifications are automatically reflected via Vite HMR (Hot Module Replacement)
-- No manual build or test execution required after changes
-- Changes are immediately visible in the browser during development
-- **When user runs `npm run dev`: do NOT suggest browser reloads** - Changes are automatically updated via Vite HMR
+## Testing Expectations
+- When changing timing logic, update and run relevant tests in:
+  - src/utils/timeUtils.test.ts
+  - src/hooks/useScheduledTimer.test.ts
+  - src/hooks/useScheduledTimer.notifications.test.ts
+- When changing progress rendering behavior, validate src/components/CircularProgress.test.tsx.
 
-## Common Tasks
-- **Add New Alarm Sound**: Extend `playAlarmSound()` switch in `alarmSounds.js`
-- **Modify Timer Logic**: Update `useScheduledTimer` hook, maintain notification refs
-- **Add Settings**: Update `TimerContext` state and `useTimerContext` hook
-- **Time Formatting**: Use `formatTime()` for consistent HH:MM or MM:SS display
+## Editing Guidance
+- Prefer focused changes in existing files instead of broad rewrites.
+- Keep comments in English and explain intent (why), not obvious mechanics (what).
+- Preserve existing naming and component boundaries unless a refactor is required by the task.
+- Follow existing Tailwind and CSS variable conventions from src/index.css.
+- Keep SVG-based UI behavior stable for clock and progress components.
 
-## File Organization
-- `src/components/`: UI components
-- `src/hooks/`: Custom React hooks
-- `src/utils/`: Pure utility functions
-- `src/styles/`: CSS files (Timer.css)
-- `public/`: Static assets
+## HMR and Runtime Notes
+- Vite HMR is enabled; code changes should reflect immediately in dev mode.
+- When user runs npm run dev, do not suggest manual browser reload unless HMR is actually broken.
 
-## Browser APIs Used
-- `Notification`: Browser notification permission and display
-- `AudioContext`: Web Audio API for sound generation
-- No external APIs or server communication required
-
-## Code Style and Comments
-- **Comments**: Comments should be in English to maintain consistency across the codebase.
-- Maintain consistency across the entire codebase
-- Use clear, descriptive comments that explain the "why" not just the "what"
-- Example: `// Delay execution to ensure state updates are processed` (good) vs `// delay` (bad)
+## Commit Message Guidelines
+- Format: <type>: <subject>
+- Allowed types: feat, fix, docs, style, refactor, test, chore
+- Provide a one-line summary (max 50 chars). followed by a blank line and then a detailed body if necessary.
+- Body: List ONLY the **most significant** logical changes as bullet points.
+- **Constraint: Maximum 3 bullet points.** Combine minor changes into one if necessary.
+- Focus on the "what" and "why" of the feature/algorithm, not individual file changes.
+- Language: English (Imperative mood).
