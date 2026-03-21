@@ -61,7 +61,7 @@ const CircularProgress: React.FC<CircularProgressProps> = ({
           transform="rotate(-90 150 150)"
         />
         <text
-          className={`${isCritical ? 'text-6xl' : 'text-[2.6rem]'} font-Michroma`}
+          className={`${isCritical ? 'text-7xl' : 'text-[2.6rem]'} font-Michroma`}
           x="150"
           y="150"
           fill={strokeColor}
