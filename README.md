@@ -174,6 +174,9 @@ Potential additions for other game timers:
 
 ## ICON
 - https://www.svgrepo.com/svg/441919/cog
+- https://www.svgrepo.com/svg/487899/timeline
+- https://www.svgrepo.com/svg/487203/clock
+- https://www.svgrepo.com/svg/409790/timer
 
 ## License
 
