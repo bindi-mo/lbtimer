@@ -19,7 +19,7 @@ const getAudioContext = () => {
 const VOLUME = 0.5;
 
 export const playAlarmSound = (audioContext: AudioContext | null, type: string): void => {
-  // audioContextがnullの場合は内部で取得
+  // acquire AudioContext internally if null is passed
   const ctx = audioContext || getAudioContext();
 
   // Skip if AudioContext is not available

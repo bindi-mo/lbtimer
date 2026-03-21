@@ -1,4 +1,4 @@
-// 時間関連のユーティリティ関数
+// Time-related utility functions
 export const formatTime = (seconds: number): string => {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -37,7 +37,7 @@ export const getCurrentTimeInSeconds = (): number => {
   return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
 };
 
-// 12時間周期での残り時間を計算
+// Calculate remaining time within the 12-hour cycle
 export const calculateTimeLeft = (targetSeconds: number, currentSeconds: number): number => {
   const TWELVE_HOURS = 12 * 3600;
 

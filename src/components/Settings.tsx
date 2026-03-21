@@ -12,7 +12,7 @@ const Settings: React.FC = () => {
   const [baseMinute, setBaseMinute] = useState(Math.floor((globalSettings.spawnBaseTime % 3600) / 60));
   const [baseSecond, setBaseSecond] = useState(globalSettings.spawnBaseTime % 60);
   const [selectedOffset, setSelectedOffset] = useState(globalSettings.spawnOffset);
-  const [periodTab, setPeriodTab] = useState(0); // 初期タブ4時間
+  const [periodTab, setPeriodTab] = useState(0); // default tab: 4-hour period
 
   useEffect(() => {
     setBaseHour(Math.floor(globalSettings.spawnBaseTime / 3600));
@@ -48,7 +48,7 @@ const Settings: React.FC = () => {
 
   return (
     <div className="p-4">
-      {/* タブナビゲーション */}
+      {/* Tab navigation */}
       <div className="flex mb-6 border-b">
         <button
           onClick={() => setActiveTab('time')}
@@ -70,7 +70,7 @@ const Settings: React.FC = () => {
         </button>
       </div>
 
-      {/* 時刻設定タブ */}
+      {/* Time settings tab */}
       {activeTab === 'time' && (
         <div>
           <div className="mb-4">
@@ -150,7 +150,7 @@ const Settings: React.FC = () => {
         </div>
       )}
 
-      {/* 通知設定タブ */}
+      {/* Notification settings tab */}
       {activeTab === 'notification' && (
         <div>
           <div className="mb-4">
@@ -174,7 +174,7 @@ const Settings: React.FC = () => {
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={true} // デフォルトで有効
+                  checked={true} // enabled by default
                   className="mr-2"
                 />
                 15分前
@@ -182,7 +182,7 @@ const Settings: React.FC = () => {
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={true} // デフォルトで有効
+                  checked={true} // enabled by default
                   className="mr-2"
                 />
                 5分前
@@ -190,7 +190,7 @@ const Settings: React.FC = () => {
               <label className="flex items-center">
                 <input
                   type="checkbox"
-                  checked={true} // デフォルトで有効
+                  checked={true} // enabled by default
                   className="mr-2"
                 />
                 時間ちょうど
@@ -202,7 +202,7 @@ const Settings: React.FC = () => {
             <label className="flex items-center">
               <input
                 type="checkbox"
-                checked={true} // デフォルトで有効
+                checked={true} // enabled by default
                 className="mr-2"
               />
               通知音を有効にする
@@ -213,7 +213,7 @@ const Settings: React.FC = () => {
             <label className="flex items-center">
               <input
                 type="checkbox"
-                checked={false} // デフォルトで無効
+                checked={false} // disabled by default
                 className="mr-2"
               />
               バイブレーションを有効にする（モバイルのみ）

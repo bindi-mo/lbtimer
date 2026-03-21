@@ -8,7 +8,7 @@ const periods = [4, 6, 8, 12]; // hours
 
 const Countdown: React.FC = () => {
   const { globalSettings } = useTimerContext();
-  const [activeTab, setActiveTab] = useState(0); // 初期タブ4h
+  const [activeTab, setActiveTab] = useState(0); // default tab: 4h period
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
 
   useEffect(() => {

@@ -12,22 +12,22 @@ const CircularProgress: React.FC<CircularProgressProps> = ({
   const radius = 110;
   const circumference = 2 * Math.PI * radius;
   const FIFTEEN_MINUTES = 15 * 60;
-  const isWarning = timeLeft <= FIFTEEN_MINUTES; // 15分以下
-  const isCritical = timeLeft <= 10 && timeLeft > 0; // 10秒以下
+  const isWarning = timeLeft <= FIFTEEN_MINUTES; // under 15 minutes
+  const isCritical = timeLeft <= 10 && timeLeft > 0; // under 10 seconds
 
-  // 15分以上の時は、全期間 (totalTime) に渡って 0-100%
-  // 15分以下になったら、リセットして 15分から0秒にかけて 0-100%
-  // 10秒以下の場合は、1秒ごとに 0-100% (CSSアニメーション用)
+  // above 15 minutes: progress spans the full period (totalTime) from 0-100%
+  // under 15 minutes: resets and spans from 15 minutes down to 0 seconds at 0-100%
+  // under 10 seconds: full circumference each second, animated via CSS
   const progress = isCritical
     ? circumference
     : (isWarning
       ? Math.min(((FIFTEEN_MINUTES - timeLeft) / FIFTEEN_MINUTES), 1) * circumference
       : Math.min(((totalTime - timeLeft) / totalTime), 1) * circumference);
 
-  const strokeColor = isCritical ? "#ff0000" : (isWarning ? "#ff9800" : "#00bcd4"); // 10秒以下赤、15分以下オレンジ、else水色
+  const strokeColor = isCritical ? "#ff0000" : (isWarning ? "#ff9800" : "#00bcd4"); // red under 10s, orange under 15min, cyan otherwise
 
   const displayText = isCritical
-    ? String(timeLeft) // 秒数のみ、先導ゼロなし
+    ? String(timeLeft) // seconds only, no leading zero
     : (isWarning
       ? formatTime(timeLeft) // MM:SS
       : `${Math.floor(timeLeft / 3600)}:${String(Math.floor((timeLeft % 3600) / 60)).padStart(2, '0')}`); // HH:MM
