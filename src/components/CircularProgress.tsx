@@ -1,126 +1,80 @@
-
 import { formatTime } from '../utils/timeUtils';
-import { GearIcon } from './TimeAdjustIcon';
 
 interface CircularProgressProps {
   timeLeft: number;
   totalTime: number;
-  isCountdown?: boolean;
-  isRunning?: boolean;
-  isAchieved?: boolean;
-  onTimeChange: (hour: number, minute: number, second: number) => void;
-  onStart: () => void;
-  onStop: () => void;
-  onReset: () => void;
-  onSettings: () => void;
 }
 
 const CircularProgress: React.FC<CircularProgressProps> = ({
   timeLeft,
   totalTime,
-  isCountdown = false,
-  isRunning = false,
-  isAchieved = false,
-  isStarting = false,
-  onClick,
-  gearIconSize = 50
 }) => {
-  const radius = 90;
+  const radius = 110;
   const circumference = 2 * Math.PI * radius;
-  let progress = 0;
-  let isWarning = false;
+  const FIFTEEN_MINUTES = 15 * 60;
+  const isWarning = timeLeft <= FIFTEEN_MINUTES; // 15分以下
+  const isCritical = timeLeft <= 10 && timeLeft > 0; // 10秒以下
 
-  // timeLeft が null の場合は計算用に 0 として扱う
-  const displayTimeLeft = timeLeft ?? 0;
+  // 15分以上の時は、全期間 (totalTime) に渡って 0-100%
+  // 15分以下になったら、リセットして 15分から0秒にかけて 0-100%
+  // 10秒以下の場合は、1秒ごとに 0-100% (CSSアニメーション用)
+  const progress = isCritical
+    ? circumference
+    : (isWarning
+      ? Math.min(((FIFTEEN_MINUTES - timeLeft) / FIFTEEN_MINUTES), 1) * circumference
+      : Math.min(((totalTime - timeLeft) / totalTime), 1) * circumference);
 
-  // 表示ロジックを関数化して優先順位を明示
-  const computeDisplay = () => {
-    // isAchieved / 残り0 は最優先で "0" を表示
-    if (isAchieved || timeLeft === 0) {
-      return { element: <span>0</span>, isCountdown: true };
-    }
+  const strokeColor = isCritical ? "#ff0000" : (isWarning ? "#ff9800" : "#00bcd4"); // 10秒以下赤、15分以下オレンジ、else水色
 
-    // 開始直後は "--:--"
-    if (isStarting) {
-      return { element: <span>--:--</span>, isCountdown: false };
-    }
-
-    // カウントダウン中の10〜1秒は秒数のみ表示（countdown クラス）
-    if (!isStarting && displayTimeLeft <= 10 && isRunning) {
-      return { element: <span>{displayTimeLeft}</span>, isCountdown: true };
-    }
-
-    // 通常表示：timeLeft が null の場合は "--:--" を表示
-    return { element: timeLeft !== null ? <span>{formatTime(displayTimeLeft)}</span> : <span>--:--</span>, isCountdown: false };
-  };
-
-  const { element: displayElement, isCountdown: isCountdownDisplay } = computeDisplay();
-
-  if (isCountdown) {
-    // カウントダウンモード：残り時間で計算
-    progress = isAchieved ? 100 : (displayTimeLeft / totalTime) * 100;
-  } else {
-    // 指定時刻モード：15分間（900秒）から10秒前までの間で100%→0%
-    const FIFTEEN_MINUTES = 15 * 60;
-    const CRITICAL_TIME = 10;
-
-    if (isAchieved || timeLeft === 0) {
-      progress = 100;
-    } else if (displayTimeLeft > CRITICAL_TIME && displayTimeLeft <= FIFTEEN_MINUTES) {
-      isWarning = true;
-      progress = ((displayTimeLeft - CRITICAL_TIME) / (FIFTEEN_MINUTES - CRITICAL_TIME)) * 100;
-    } else if (displayTimeLeft <= CRITICAL_TIME && displayTimeLeft > 0) {
-      // 10秒以下：赤いセグメントを表示
-      progress = 25;
-    } else {
-      progress = displayTimeLeft <= 0 ? 0 : 100;
-    }
-  }
-
-  const gapLength = ((100 - progress) / 100) * circumference;
-  const activeLength = (progress / 100) * circumference;
-
-  // 10秒以下の場合、赤色とアニメーションをつける
-  const isCritical = displayTimeLeft <= 10 && displayTimeLeft > 0 && isRunning && !isAchieved;
+  const displayText = isCritical
+    ? String(timeLeft) // 秒数のみ、先導ゼロなし
+    : (isWarning
+      ? formatTime(timeLeft) // MM:SS
+      : `${Math.floor(timeLeft / 3600)}:${String(Math.floor((timeLeft % 3600) / 60)).padStart(2, '0')}`); // HH:MM
 
   return (
-    <div className={`circular-progress ${isWarning ? 'warning' : ''} ${isCritical ? 'critical' : ''} ${(isAchieved || timeLeft === 0) ? 'achieved' : ''}`}>
-      <svg viewBox="0 0 200 200" className="progress-svg" role="img" style={{ transform: 'rotate(-90deg)' }}>
-        {/* Background circle */}
+    <div className="flex flex-col items-center">
+      <style>
+        {`
+          @keyframes pulse-red {
+            0% { stroke-dashoffset: ${circumference}; }
+            100% { stroke-dashoffset: 0; }
+          }
+          .critical-progress {
+            animation: pulse-red 1s linear infinite;
+          }
+        `}
+      </style>
+      <svg width="300" height="300" viewBox="0 0 300 300">
+        <circle cx="150" cy="150" r={radius} fill="none" stroke="#ffffff" strokeWidth="16" />
         <circle
-          cx="100"
-          cy="100"
+          cx="150"
+          cy="150"
           r={radius}
-          className="progress-background"
+          fill="none"
+          stroke={strokeColor}
+          strokeWidth="20"
+          strokeDasharray={circumference}
+          strokeDashoffset={isCritical ? undefined : circumference - progress}
+          className={isCritical ? "critical-progress" : ""}
+          strokeLinecap="round"
+          transform="rotate(-90 150 150)"
         />
-        {/* Progress circle */}
-        <circle
-          cx="100"
-          cy="100"
-          r={radius}
-          className="progress-circle"
-          style={{
-            strokeDasharray: isCritical ? circumference : ((isAchieved || timeLeft === 0) ? circumference : `0 ${gapLength} ${activeLength} ${circumference}`),
-            strokeDashoffset: isCritical ? circumference : 0,
-          }}
-        />
-      </svg>
-      <div className={`progress-text ${isCountdownDisplay ? 'countdown' : ''}`}>
-        {displayElement}
-      </div>
-      {onClick && (
-        <button
-          className="progress-cog-icon"
-          onClick={onClick}
-          aria-label="時刻を設定"
+        <text
+          className={`${isCritical ? 'text-6xl' : 'text-[2.6rem]'} font-Michroma`}
+          x="150"
+          y="150"
+          fill={strokeColor}
+          stroke={strokeColor}
+          strokeWidth="2"
+          textAnchor="middle"
+          dominantBaseline="middle"
         >
-          <GearIcon size={gearIconSize} />
-        </button>
-      )}
+          {displayText}
+        </text>
+      </svg>
     </div>
   );
 };
-
-// 時間フォーマット関数は timeUtils.js からインポート済み
 
 export default CircularProgress;

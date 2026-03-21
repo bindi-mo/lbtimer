@@ -2,11 +2,11 @@
 
 // Fixed: Add error handling for AudioContext creation failures
 // Reuse AudioContext
-let audioContext = null;
+let audioContext: AudioContext | null = null;
 const getAudioContext = () => {
   if (!audioContext) {
     try {
-      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      audioContext = new (window.AudioContext || window.AudioContext)();
     } catch (error) {
       console.error('AudioContext creation failed:', error);
       return null;
@@ -44,7 +44,7 @@ export const playAlarmSound = (audioContext: AudioContext | null, type: string):
   }
 };
 
-const playBeepSound = (audioContext) => {
+const playBeepSound = (audioContext: AudioContext): void => {
   const oscillator = audioContext.createOscillator();
   const gainNode = audioContext.createGain();
   oscillator.connect(gainNode);
@@ -57,7 +57,7 @@ const playBeepSound = (audioContext) => {
   oscillator.stop(audioContext.currentTime + 0.5);
 };
 
-const playLowSound = (audioContext) => {
+const playLowSound = (audioContext: AudioContext): void => {
   const oscillator = audioContext.createOscillator();
   const gainNode = audioContext.createGain();
   oscillator.connect(gainNode);
@@ -70,7 +70,7 @@ const playLowSound = (audioContext) => {
   oscillator.stop(audioContext.currentTime + 0.8);
 };
 
-const playPhoneSound = (audioContext) => {
+const playPhoneSound = (audioContext: AudioContext): void => {
   for (let i = 0; i < 2; i++) {
     const osc1 = audioContext.createOscillator();
     const gain1 = audioContext.createGain();
@@ -98,7 +98,7 @@ const playPhoneSound = (audioContext) => {
   }
 };
 
-const playPulseSound = (audioContext) => {
+const playPulseSound = (audioContext: AudioContext) => {
   const oscillator = audioContext.createOscillator();
   const gainNode = audioContext.createGain();
   oscillator.connect(gainNode);
@@ -115,7 +115,7 @@ const playPulseSound = (audioContext) => {
   oscillator.stop(audioContext.currentTime + 0.75);
 };
 
-const playAscendingSound = (audioContext) => {
+const playAscendingSound = (audioContext: AudioContext) => {
   const oscillator = audioContext.createOscillator();
   const gainNode = audioContext.createGain();
   oscillator.connect(gainNode);
@@ -133,7 +133,7 @@ const playAscendingSound = (audioContext) => {
 };
 
 // Preview playback function
-export const playAlarmPreview = (alarmType: string): void => {
+export const playAlarmPreview = (alarmType: string): { stop: () => void } => {
   const audioContext = getAudioContext();
 
   // Skip if AudioContext is not available
@@ -143,8 +143,8 @@ export const playAlarmPreview = (alarmType: string): void => {
   }
 
   const duration = 5; // Total preview duration in seconds
-  let intervalId = null;
-  const timeoutIds = [];
+  let intervalId: NodeJS.Timeout | null = null;
+  const timeoutIds: NodeJS.Timeout[] = [];
 
   const stop = () => {
     if (intervalId) {
@@ -155,12 +155,14 @@ export const playAlarmPreview = (alarmType: string): void => {
     timeoutIds.length = 0;
   };
 
-  const playMultiple = (soundFn) => {
+  const playMultiple = (soundFn: { (audioContext: AudioContext): void; (audioContext: AudioContext): void; (audioContext: AudioContext): void; (audioContext: AudioContext): void; (audioContext: AudioContext): void; (arg0: AudioContext): void; }) => {
     let elapsed = 0;
     intervalId = setInterval(() => {
       if (elapsed >= duration) {
-        clearInterval(intervalId);
-        intervalId = null;
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
         return;
       }
       soundFn(audioContext);

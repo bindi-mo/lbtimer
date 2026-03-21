@@ -5,6 +5,10 @@ interface TimerSettings {
   defaultAlarmType: string;
   enableNotifications: boolean;
   theme: string;
+  activePeriod: number | null;
+  spawnBaseTime: number;
+  spawnOffset: number;
+  analogMode: boolean;
 }
 
 interface TimerContextType {
@@ -17,7 +21,11 @@ const TimerContext = createContext<TimerContextType | null>(null);
 const DEFAULT_SETTINGS: TimerSettings = {
   defaultAlarmType: 'beep',
   enableNotifications: true,
-  theme: 'dark'
+  theme: 'dark',
+  activePeriod: null,
+  spawnBaseTime: 15 * 3600, // 15:00
+  spawnOffset: 4 * 3600, // +4 hours
+  analogMode: true
 };
 
 const STORAGE_KEY = 'lrtimer_settings';
@@ -37,11 +45,15 @@ const loadSettings = () => {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      return JSON.parse(stored);
+      const parsed = JSON.parse(stored);
+      console.log('Loaded settings from localStorage:', parsed);
+      // Merge with defaults to fill in any missing properties
+      return { ...DEFAULT_SETTINGS, ...parsed };
     }
   } catch (error) {
     console.error('Failed to load settings from localStorage:', error);
   }
+  console.log('Using default settings');
   return DEFAULT_SETTINGS;
 };
 
@@ -58,8 +70,8 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     }
   }, [globalSettings]);
 
-  const updateSettings = (newSettings) => {
-    setGlobalSettings(prev => ({ ...prev, ...newSettings }));
+  const updateSettings = (newSettings: Partial<TimerSettings>) => {
+    setGlobalSettings((prev: TimerSettings) => ({ ...prev, ...newSettings }));
   };
 
   const value = {

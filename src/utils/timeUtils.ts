@@ -51,3 +51,20 @@ export const calculateTimeLeft = (targetSeconds: number, currentSeconds: number)
 
   return secondsLeft;
 };
+
+export const formatTimeFull = (seconds: number): string => {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
+
+// Calculate spawn times for a single period (periodHours in hours)
+export const calculateSpawnTimes = (baseTime: number, periodHours: number): number[] => {
+  const times: number[] = [];
+  for (let i = 0; i < 24; i += periodHours) {
+    const time = (baseTime + i * 3600) % (24 * 3600);
+    times.push(time);
+  }
+  return times.sort((a, b) => a - b);
+};
