@@ -1,3 +1,4 @@
+import { useTimerContext } from '../contexts/TimerContext';
 import { formatTime } from '../utils/timeUtils';
 
 interface CircularProgressProps {
@@ -9,6 +10,7 @@ const CircularProgress: React.FC<CircularProgressProps> = ({
   timeLeft,
   totalTime,
 }) => {
+  const { globalSettings } = useTimerContext();
   const radius = 110;
   const circumference = 2 * Math.PI * radius;
   const FIFTEEN_MINUTES = 15 * 60;
@@ -25,6 +27,7 @@ const CircularProgress: React.FC<CircularProgressProps> = ({
       : Math.min(((totalTime - timeLeft) / totalTime), 1) * circumference);
 
   const strokeColor = isCritical ? "#ff0000" : (isWarning ? "#ff9800" : "#00bcd4"); // red under 10s, orange under 15min, cyan otherwise
+  const baseStrokeColor = globalSettings.theme === 'dark' ? '#ffffff22' : '#00000022'; // semi-transparent white/black for base circle
 
   const displayText = isCritical
     ? String(timeLeft) // seconds only, no leading zero
@@ -46,7 +49,7 @@ const CircularProgress: React.FC<CircularProgressProps> = ({
         `}
       </style>
       <svg width="300" height="300" viewBox="0 0 300 300">
-        <circle cx="150" cy="150" r={radius} fill="none" stroke="#ffffff" strokeWidth="16" />
+        <circle cx="150" cy="150" r={radius} fill="none" stroke={baseStrokeColor} strokeWidth="16" />
         <circle
           cx="150"
           cy="150"
