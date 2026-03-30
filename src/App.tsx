@@ -51,7 +51,7 @@ function AppContent(): React.JSX.Element {
         <h1 className="text-lg md:text-2xl font-bold">LR Timer</h1>
         <button
           onClick={toggleTheme}
-          className="p-2 bg-gray-300 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded"
+          className="p-2 bg-indigo-900 hover:bg-indigo-700 dark:bg-sky-900 dark:hover:bg-sky-700 rounded"
           aria-label={`Switch to ${globalSettings.theme === 'dark' ? 'light' : 'dark'} theme`}
         >
           {globalSettings.theme === 'dark' ? '☀️' : '🌙'}
