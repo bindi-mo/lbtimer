@@ -24,8 +24,13 @@ textarea {
   background-color: inherit
 }
 
+body {
+  background-color: var(--theme-color);
+}
+
 /* CSS custom properties for dark theme (default) */
 :root {
+  --theme-color: #000;
   --primary-color-hsl: hsl(171, 100%, 41%);
   --primary-invert-hsl: hsl(171, 100%, 6%);
   --primary-hover-hsl: hsl(171, 100%, 35%);
@@ -79,6 +84,7 @@ textarea {
 
 /* Light theme overrides */
 html:not(.dark) {
+  --theme-color: #fefefe;
   --primary-color-hsl: hsl(171, 100%, 41%);
   --primary-invert-hsl: hsl(171, 100%, 6%);
   --primary-hover-hsl: hsl(171, 100%, 35%);
