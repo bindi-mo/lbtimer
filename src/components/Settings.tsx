@@ -1,33 +1,21 @@
 // src/components/Settings.tsx
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTimerContext } from '../contexts/TimerContext';
 import { calculateSpawnTimes } from '../utils/timeUtils';
 
 const periods = [4, 6, 8, 12]; // hours
+const hourOptions = Array.from({ length: 24 }, (_, idx) => idx);
+const minuteSecondOptions = Array.from({ length: 60 }, (_, idx) => idx);
 
 const Settings: React.FC = () => {
   const { globalSettings, updateSettings } = useTimerContext();
   const [activeTab, setActiveTab] = useState<'time' | 'notification'>('time');
-  const [baseHour, setBaseHour] = useState(Math.floor(globalSettings.spawnBaseTime / 3600));
-  const [baseMinute, setBaseMinute] = useState(Math.floor((globalSettings.spawnBaseTime % 3600) / 60));
-  const [baseSecond, setBaseSecond] = useState(globalSettings.spawnBaseTime % 60);
-  const [selectedOffset, setSelectedOffset] = useState(globalSettings.spawnOffset);
   const [periodTab, setPeriodTab] = useState(0); // default tab: 4-hour period
 
-  useEffect(() => {
-    setBaseHour(Math.floor(globalSettings.spawnBaseTime / 3600));
-    setBaseMinute(Math.floor((globalSettings.spawnBaseTime % 3600) / 60));
-    setBaseSecond(globalSettings.spawnBaseTime % 60);
-    setSelectedOffset(globalSettings.spawnOffset);
-  }, [globalSettings.spawnBaseTime, globalSettings.spawnOffset]);
-
-  const handleSet = () => {
-    const baseSeconds = baseHour * 3600 + baseMinute * 60 + baseSecond;
-    updateSettings({
-      spawnBaseTime: baseSeconds,
-      spawnOffset: selectedOffset
-    });
-  };
+  const baseHour = Math.floor(globalSettings.spawnBaseTime / 3600);
+  const baseMinute = Math.floor((globalSettings.spawnBaseTime % 3600) / 60);
+  const baseSecond = globalSettings.spawnBaseTime % 60;
+  const selectedOffset = globalSettings.spawnOffset;
 
   const formatTime = (seconds: number) => {
     const h = Math.floor(seconds / 3600);
@@ -75,12 +63,53 @@ const Settings: React.FC = () => {
         <div>
           <div className="mb-4">
             <label className="block mb-2 font-medium">基準時間: (8h)</label>
-            <div className="flex gap-2">
-              <input type="number" value={baseHour} onChange={e => setBaseHour(parseInt(e.target.value))} min={0} max={23} className="p-2 border dark:border-slate-600 rounded w-16" />
-              :
-              <input type="number" value={baseMinute} onChange={e => setBaseMinute(parseInt(e.target.value))} min={0} max={59} className="p-2 border dark:border-slate-600 rounded w-16" />
-              :
-              <input type="number" value={baseSecond} onChange={e => setBaseSecond(parseInt(e.target.value))} min={0} max={59} className="p-2 border dark:border-slate-600 rounded w-16" />
+            <div className="flex items-center gap-2 flex-nowrap">
+              <div className="flex items-center gap-1 flex-nowrap shrink min-w-0">
+                <select
+                  value={baseHour}
+                  onChange={(e) => {
+                    const nextHour = Number(e.target.value);
+                    updateSettings({ spawnBaseTime: nextHour * 3600 + baseMinute * 60 + baseSecond });
+                  }}
+                  className="border dark:border-slate-600 rounded w-14 h-8 text-center [text-align-last:center] appearance-none bg-transparent px-0"
+                >
+                  {hourOptions.map((hour) => (
+                    <option key={hour} value={hour}>
+                      {String(hour).padStart(2, '0')}
+                    </option>
+                  ))}
+                </select>
+                <span>:</span>
+                <select
+                  value={baseMinute}
+                  onChange={(e) => {
+                    const nextMinute = Number(e.target.value);
+                    updateSettings({ spawnBaseTime: baseHour * 3600 + nextMinute * 60 + baseSecond });
+                  }}
+                  className="border dark:border-slate-600 rounded w-14 h-8 text-center [text-align-last:center] appearance-none bg-transparent px-0"
+                >
+                  {minuteSecondOptions.map((minute) => (
+                    <option key={minute} value={minute}>
+                      {String(minute).padStart(2, '0')}
+                    </option>
+                  ))}
+                </select>
+                <span>:</span>
+                <select
+                  value={baseSecond}
+                  onChange={(e) => {
+                    const nextSecond = Number(e.target.value);
+                    updateSettings({ spawnBaseTime: baseHour * 3600 + baseMinute * 60 + nextSecond });
+                  }}
+                  className="border dark:border-slate-600 rounded w-14 h-8 text-center [text-align-last:center] appearance-none bg-transparent px-0"
+                >
+                  {minuteSecondOptions.map((second) => (
+                    <option key={second} value={second}>
+                      {String(second).padStart(2, '0')}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
           <div className="mb-4">
@@ -91,7 +120,7 @@ const Settings: React.FC = () => {
                   type="radio"
                   value={-4 * 3600}
                   checked={selectedOffset === -4 * 3600}
-                  onChange={e => setSelectedOffset(parseInt(e.target.value))}
+                  onChange={e => updateSettings({ spawnOffset: parseInt(e.target.value) })}
                   className="mr-2"
                 />
                 4時間前
@@ -101,7 +130,7 @@ const Settings: React.FC = () => {
                   type="radio"
                   value={0}
                   checked={selectedOffset === 0}
-                  onChange={e => setSelectedOffset(parseInt(e.target.value))}
+                  onChange={e => updateSettings({ spawnOffset: parseInt(e.target.value) })}
                   className="mr-2"
                 />
                 なし
@@ -111,7 +140,7 @@ const Settings: React.FC = () => {
                   type="radio"
                   value={4 * 3600}
                   checked={selectedOffset === 4 * 3600}
-                  onChange={e => setSelectedOffset(parseInt(e.target.value))}
+                  onChange={e => updateSettings({ spawnOffset: parseInt(e.target.value) })}
                   className="mr-2"
                 />
                 4時間後
@@ -121,7 +150,6 @@ const Settings: React.FC = () => {
           <div className="mb-4">
             <p className="text-sm text-color/35">設定される１２時間周期の時刻: {displayTime}</p>
           </div>
-          <button onClick={handleSet} className="p-2 bg-link text-white rounded mb-4">セット</button>
 
           <div className="mb-4">
             <h3 className="text-lg font-semibold mb-2">周期</h3>
