@@ -35,7 +35,7 @@ const Settings: React.FC = () => {
   });
 
   return (
-    <div className="p-4">
+    <div className="p-2 md:p-4">
       {/* Tab navigation */}
       <div className="flex mb-6 border-b">
         <button

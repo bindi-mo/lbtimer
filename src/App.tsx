@@ -114,7 +114,7 @@ function AppContent(): React.JSX.Element {
             </svg>
           </button>
         </nav>
-        <div className="flex-1 p-4 bg-white/90 dark:bg-black">
+        <div className="flex-1 p-2 md:p-4 bg-white/90 dark:bg-black">
           {renderView()}
         </div>
       </main>

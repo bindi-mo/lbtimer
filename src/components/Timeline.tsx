@@ -61,7 +61,7 @@ const Timeline: React.FC = () => {
   }, [spawnTimes, currentTime]);
 
   return (
-    <div className="p-4">
+    <div className="p-2 md:p-4">
       <div className="mb-2 px-3 text-xs text-muted-foreground flex items-center justify-between">
         <span>出現時刻</span>
         <span>残り</span>
